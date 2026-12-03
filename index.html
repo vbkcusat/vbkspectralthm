@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compact Operators & Sturm–Liouville Theory | Interactive Mathematics Lab</title>
+<style>
+:root{
+  --navy:#142b4a;--blue:#245a91;--teal:#138a83;--gold:#d99b28;
+  --ink:#1d2b3d;--muted:#607086;--paper:#f4f7fb;--card:#fff;
+  --line:#dce4ee;--soft:#edf3f9;--green:#16845b;--red:#b84c4c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102844,#1d4d78 68%,#147b7a);color:#fff;padding:42px 22px 34px}
+.hero{max-width:1120px;margin:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:750;color:#b9d8e7}
+h1{font-size:clamp(1.8rem,4.5vw,3rem);line-height:1.12;margin:12px 0}
+header p{max-width:820px;color:#e1edf5;margin:0}
+main{max-width:1120px;margin:24px auto 60px;padding:0 18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+nav button,.btn{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:10px 14px;font:inherit;font-size:.9rem;font-weight:650;cursor:pointer}
+nav button.active,.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button:hover{filter:brightness(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8dc5df;outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #1836540a}
+.tab{display:none}.tab.active{display:block}
+h2{font-size:1.35rem;color:var(--navy);margin:0 0 8px}
+h3{font-size:1.02rem;color:var(--navy);margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 16px}
+.eq{font-family:Georgia,'Times New Roman',serif;background:#f2f6fa;border-left:4px solid var(--teal);padding:13px 16px;border-radius:7px;overflow-wrap:anywhere;font-size:1.12rem;margin:12px 0}
+.eq.center{text-align:center}
+.muted{color:var(--muted)}.small{font-size:.86rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.box{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:14px;min-width:0}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+label{font-size:.9rem;font-weight:650}
+input[type=number],input[type=range],select{accent-color:var(--blue)}
+input[type=number],select{border:1px solid #c9d5e2;border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit}
+input[type=number]{width:110px}
+input[type=range]{width:min(280px,100%)}
+output{font-weight:750;color:var(--blue);min-width:30px}
+.status{padding:11px 13px;background:#edf5f6;border-left:4px solid var(--teal);border-radius:7px;margin-top:12px}
+.good{color:var(--green);font-weight:700}.warn{color:#9b6811;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--navy);background:#f3f6fa}
+.canvas-wrap{width:100%;overflow-x:auto}
+canvas{display:block;width:100%;height:260px;background:#fbfcfe;border:1px solid var(--line);border-radius:9px}
+.mathlist{padding-left:21px;margin:8px 0}
+.mathlist li{margin:5px 0}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;background:#eaf2f8;color:#245a91;font-size:.78rem;font-weight:700}
+details{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin:9px 0}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+footer{max-width:1120px;margin:0 auto 30px;padding:0 18px;color:var(--muted);font-size:.82rem}
+@media(max-width:760px){.grid,.grid.three{grid-template-columns:1fr}.panel{padding:15px}header{padding:32px 18px}nav button{flex:1 1 45%}canvas{height:230px}}
+@media print{body{background:#fff}header{padding:20px}.panel{box-shadow:none;break-inside:avoid}nav,.controls button{display:none}.tab{display:block!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hero">
+  <div class="eyebrow">Interactive mathematics laboratory</div>
+  <h1>Compact Operators, Spectral Theory<br>& Sturm–Liouville Problems</h1>
+  <p>Explore the Fredholm Alternative, the spectral theorem for compact self-adjoint operators, Sturm–Liouville eigenvalue problems, and explicit solutions through guided examples and interactive calculations.</p>
+ </div>
+</header>
+<main>
+<nav aria-label="Topics">
+ <button class="active" data-tab="fredholm">1. Fredholm Alternative</button>
+ <button data-tab="spectral">2. Spectral Theorem</button>
+ <button data-tab="sturm">3. Sturm–Liouville</button>
+ <button data-tab="solutions">4. Explicit Solutions</button>
+</nav>
+
+<section class="tab active" id="fredholm">
+ <div class="panel">
+  <h2>1. The Fredholm Alternative</h2>
+  <p class="lead">A model integral equation shows the solvability condition and the distinction between uniqueness and non-uniqueness.</p>
+  <div class="eq center">u(x) − λ ∫<sub>0</sub><sup>1</sup> u(t) dt = f(x), &nbsp; 0 ≤ x ≤ 1.</div>
+  <p>Let <b>(Ku)(x) = ∫<sub>0</sub><sup>1</sup>u(t)dt</b>. This is a rank-one compact self-adjoint operator on L²(0,1). Its eigenvalue is 1 on the constant functions and 0 on the orthogonal complement.</p>
+  <div class="grid">
+   <div class="box">
+    <h3>Choose the parameter and forcing</h3>
+    <div class="controls"><label for="lam">λ</label><input id="lam" type="number" value="0.5" min="-3" max="3" step="0.1"><span class="muted small">Try λ = 0.5 or λ = 1</span></div>
+    <div class="controls"><label for="fconst">Forcing f(x) =</label><select id="fconst"><option value="1">1</option><option value="2">2</option><option value="0">0</option><option value="x">x − 1/2</option></select></div>
+    <button class="btn primary" id="solveFredholm">Check solvability</button>
+   </div>
+   <div class="box">
+    <h3>What the alternative says</h3>
+    <p class="small">For a compact operator K, the equation (I − λK)u = f is solvable precisely when f is orthogonal to the nullspace of (I − λK)*, in the non-invertible case. If solvable, solutions differ by elements of ker(I − λK).</p>
+    <p class="small">In this self-adjoint example, the adjoint nullspace is the same as the nullspace.</p>
+   </div>
+  </div>
+  <div id="fredholmResult" class="status" aria-live="polite">Select a forcing term and check the equation.</div>
+  <div class="eq" id="fredholmFormula">For λ ≠ 1: u(x) = f(x) + [λ/(1−λ)] ∫₀¹ f(t)dt.</div>
+  <details><summary>Derivation</summary>
+   <p>Put c = ∫₀¹u(t)dt and F = ∫₀¹f(t)dt. The equation gives u(x) = f(x) + λc. Integrating, c = F + λc, so (1−λ)c = F.</p>
+   <ul class="mathlist">
+    <li>If λ ≠ 1, c = F/(1−λ), giving a unique solution.</li>
+    <li>If λ = 1, solvability requires F = 0. In that case c is arbitrary and u = f + c, so there are infinitely many solutions.</li>
+    <li>If λ = 1 and F ≠ 0, there is no solution.</li>
+   </ul>
+  </details>
+ </div>
+</section>
+
+<section class="tab" id="spectral">
+ <div class="panel">
+  <h2>2. Spectral Theorem for Compact Self-Adjoint Operators</h2>
+  <p class="lead">A diagonal compact operator on ℓ² provides a concrete model of the theorem.</p>
+  <div class="eq center">T(x₁,x₂,…) = (x₁, x₂/2, x₃/3, …), &nbsp; T eₙ = (1/n)eₙ.</div>
+  <p>This operator is self-adjoint and compact. Its nonzero eigenvalues are real, have finite multiplicity, and can accumulate only at 0. The vectors eₙ form an orthonormal eigenbasis, and 0 belongs to the spectrum (but is not an eigenvalue in this example).</p>
+  <div class="box">
+   <div class="controls">
+    <label for="nterms">Number of eigenvalues displayed</label>
+    <input type="range" id="nterms" min="3" max="30" value="12">
+    <output id="ntermsOut">12</output>
+   </div>
+   <div class="canvas-wrap"><canvas id="eigenCanvas" width="900" height="260" aria-label="Plot of eigenvalues one over n"></canvas></div>
+   <p class="small muted">The plotted points are λₙ = 1/n. Increase the number of terms to see the eigenvalues cluster near zero.</p>
+  </div>
+  <div class="grid" style="margin-top:14px">
+   <div class="box">
+    <h3>Finite-rank approximation</h3>
+    <div class="eq">T<sub>N</sub>x = ∑<sub>n=1</sub><sup>N</sup> (1/n)⟨x,eₙ⟩eₙ</div>
+    <p class="small">For this operator, ‖T − T<sub>N</sub>‖ = 1/(N+1). The truncations converge to T in operator norm.</p>
+    <div class="controls"><label for="truncN">N</label><input id="truncN" type="range" min="1" max="30" value="5"><output id="truncOut">5</output></div>
+    <div class="status" id="truncError">Operator norm error = 1/6 ≈ 0.1667</div>
+   </div>
+   <div class="box">
+    <h3>Statement of the theorem</h3>
+    <p class="small">If T is compact and self-adjoint on a Hilbert space H, then H has an orthonormal basis consisting of eigenvectors of T (including a basis for ker T). Every nonzero spectral value is an eigenvalue; nonzero eigenvalues are real and can accumulate only at 0.</p>
+   </div>
+  </div>
+  <details><summary>Why is this operator compact?</summary>
+   <p>The finite-rank truncation T<sub>N</sub> has finite-dimensional range. Since ‖T−T<sub>N</sub>‖ = 1/(N+1) → 0, T is an operator-norm limit of finite-rank operators, hence compact.</p>
+  </details>
+ </div>
+</section>
+
+<section class="tab" id="sturm">
+ <div class="panel">
+  <h2>3. Sturm–Liouville Eigenvalue Problem</h2>
+  <p class="lead">A regular Sturm–Liouville problem has a real spectrum and orthogonal eigenfunctions under standard regularity and separated self-adjoint boundary conditions.</p>
+  <div class="eq center">−(p(x)y′)′ + q(x)y = λw(x)y, &nbsp; a &lt; x &lt; b.</div>
+  <p>Here p(x) &gt; 0 and w(x) &gt; 0. For the standard Dirichlet example, take p = w = 1, q = 0 on (0,L), with y(0) = y(L) = 0.</p>
+  <div class="eq center">−y″ = λy, &nbsp; y(0)=y(L)=0.</div>
+  <div class="grid">
+   <div class="box">
+    <h3>Exact eigenpairs</h3>
+    <ul class="mathlist">
+     <li>λₙ = (nπ/L)², n = 1,2,…</li>
+     <li>yₙ(x) = sin(nπx/L)</li>
+     <li>∫₀ᴸ yₙ(x)yₘ(x)dx = 0 for n ≠ m</li>
+     <li>‖yₙ‖² = L/2</li>
+    </ul>
+   </div>
+   <div class="box">
+    <h3>Explore the interval</h3>
+    <div class="controls"><label for="lengthL">Length L</label><input id="lengthL" type="number" min="0.5" max="10" step="0.5" value="π"></div>
+    <div class="controls"><label for="modeN">Mode n</label><input id="modeN" type="range" min="1" max="8" value="2"><output id="modeOut">2</output></div>
+    <div class="status" id="eigenValue">λ₂ = 4.0000</div>
+   </div>
+  </div>
+  <div class="canvas-wrap" style="margin-top:14px"><canvas id="sturmCanvas" width="900" height="260" aria-label="Selected Sturm Liouville eigenfunction"></canvas></div>
+  <details><summary>Orthogonality: the key calculation</summary>
+   <p>For two eigenfunctions yₙ and yₘ, multiply −yₙ″ = λₙyₙ by yₘ, multiply −yₘ″ = λₘyₘ by yₙ, subtract and integrate. The boundary term vanishes under Dirichlet conditions, giving (λₙ−λₘ)∫₀ᴸyₙyₘ dx = 0. Distinct eigenvalues therefore give orthogonal eigenfunctions.</p>
+  </details>
+ </div>
+</section>
+
+<section class="tab" id="solutions">
+ <div class="panel">
+  <h2>4. Explicit Solutions by Eigenfunction Expansion</h2>
+  <p class="lead">Solve a boundary-value problem exactly and compare its Fourier-sine partial sums with the closed-form solution.</p>
+  <div class="eq center">−y″(x) = 1, &nbsp; 0 &lt; x &lt; π, &nbsp; y(0)=y(π)=0.</div>
+  <div class="grid">
+   <div class="box">
+    <h3>Closed-form solution</h3>
+    <div class="eq center">y(x) = x(π−x)/2.</div>
+    <p class="small">Integrating twice: y″ = −1, so y = −x²/2 + C₁x + C₂. The boundary conditions give C₂ = 0 and C₁ = π/2.</p>
+   </div>
+   <div class="box">
+    <h3>Eigenfunction expansion</h3>
+    <div class="eq">1 = ∑<sub>n odd</sub> 4/(nπ) sin(nx)</div>
+    <div class="eq">y(x) = ∑<sub>n odd</sub> 4/(n³π) sin(nx)</div>
+    <p class="small">This follows by dividing the forcing coefficients by the eigenvalues n².</p>
+   </div>
+  </div>
+  <div class="controls">
+   <label for="terms">Number of odd modes</label>
+   <input type="range" id="terms" min="1" max="60" value="5">
+   <output id="termsOut">5</output>
+   <button class="btn primary" id="plotSolution">Update graph</button>
+  </div>
+  <div class="canvas-wrap"><canvas id="solutionCanvas" width="900" height="300" aria-label="Exact solution and Fourier sine approximation"></canvas></div>
+  <div class="status" id="solutionStatus">The approximation uses the first 5 odd modes. The blue curve is the exact solution; the orange curve is the partial sum.</div>
+  <details><summary>Derive the Fourier coefficients</summary>
+   <p>For the sine series of f(x)=1 on (0,π), bₙ = (2/π)∫₀ᴨ sin(nx)dx = 2[1−(−1)ⁿ]/(nπ). Thus bₙ = 4/(nπ) for odd n and 0 for even n.</p>
+   <p>The Dirichlet eigenvalues are λₙ=n². The solution coefficients are bₙ/λₙ, hence y(x)=∑<sub>n odd</sub>4/(n³π)sin(nx). The series represents x(π−x)/2.</p>
+  </details>
+ </div>
+</section>
+</main>
+<footer>
+ <p><b>Mathematical note:</b> The interactive examples illustrate standard results under the stated assumptions. The Fredholm model is a specific rank-one integral operator; the spectral theorem and Sturm–Liouville statements are presented in their classical compact/self-adjoint and regular settings.</p>
+ <p>Self-contained HTML • No external libraries or internet connection required.</p>
+</footer>
+
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===btn));
+   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===btn.dataset.tab));
+   if(btn.dataset.tab==='spectral'){drawEigen();drawTrunc();}
+   if(btn.dataset.tab==='sturm')drawSturm();
+   if(btn.dataset.tab==='solutions')drawSolution();
+ }));
+ const fmt=n=>Number(n).toFixed(4);
+ function integralF(type){return type==='1'?1:type==='2'?2:0;}
+ $('solveFredholm').addEventListener('click',()=>{
+   const lam=Number($('lam').value),type=$('fconst').value;
+   if(!Number.isFinite(lam)){ $('fredholmResult').textContent='Enter a valid real value of λ.';return;}
+   const F=integralF(type);
+   const fText=type==='x'?'f(x)=x−1/2':`f(x)=${type}`;
+   if(Math.abs(lam-1)>1e-10){
+     const c=F/(1-lam);
+     const coeff=lam*c;
+     let formula=type==='x'?`u(x)=x−1/2 ${coeff>=0?'+':'−'} ${fmt(Math.abs(coeff))}`:`u(x)=${type} ${coeff>=0?'+':'−'} ${fmt(Math.abs(coeff))}`;
+     $('fredholmResult').innerHTML=`<span class="good">Unique solution.</span> Since λ ≠ 1, I−λK is invertible. Here ∫₀¹f(t)dt = ${F}.`;
+     $('fredholmFormula').textContent=`${formula}  (because u(x)=f(x)+λF/(1−λ)).`;
+   }else if(Math.abs(F)<1e-10){
+     $('fredholmResult').innerHTML='<span class="good">Solvable, but not unique.</span> The compatibility condition ∫₀¹f(t)dt=0 holds. There is a one-dimensional family of solutions.';
+     $('fredholmFormula').textContent=type==='x'?'u(x)=x−1/2 + C, where C is any real constant.':'u(x)=f(x)+C, where C is any real constant.';
+   }else{
+     $('fredholmResult').innerHTML='<span class="warn">No solution.</span> At λ=1, the compatibility condition ∫₀¹f(t)dt=0 fails.';
+     $('fredholmFormula').textContent=`∫₀¹f(t)dt = ${F} ≠ 0, so the equation is inconsistent.`;
+   }
+ });
+ function setupCanvas(id){const c=$(id),ctx=c.getContext('2d');const dpr=window.devicePixelRatio||1;const w=c.clientWidth||900,h=c.clientHeight||260;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);return {c,ctx,w,h};}
+ function axes(ctx,w,h,xLabel='x',yLabel='value'){
+   ctx.strokeStyle='#8797aa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(45,12);ctx.lineTo(45,h-32);ctx.lineTo(w-14,h-32);ctx.stroke();
+   ctx.fillStyle='#607086';ctx.font='12px system-ui';ctx.fillText(yLabel,8,16);ctx.fillText(xLabel,w-22,h-10);
+ }
+ function drawEigen(){
+   const {ctx,w,h}=setupCanvas('eigenCanvas');ctx.clearRect(0,0,w,h);axes(ctx,w,h,'n','λₙ');
+   const N=+$('nterms').value,plotW=w-65,plotH=h-55;
+   ctx.strokeStyle='#245a91';ctx.fillStyle='#245a91';
+   for(let n=1;n<=N;n++){const x=45+(n-.5)*plotW/N,y=h-32-(1/n)*plotH*.9;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x,h-32);ctx.lineTo(x,y);ctx.globalAlpha=.18;ctx.stroke();ctx.globalAlpha=1;}
+   ctx.fillStyle='#607086';ctx.fillText('1',24,h-32-plotH*.9);ctx.fillText('0',27,h-28);
+ }
+ $('nterms').addEventListener('input',()=>{$('ntermsOut').value=$('nterms').value;drawEigen();});
+ function drawTrunc(){const N=+$('truncN').value;$('truncOut').value=N;$('truncError').textContent=`‖T − Tₙ‖ = 1/${N+1} ≈ ${fmt(1/(N+1))}`;}
+ $('truncN').addEventListener('input',drawTrunc);
+ function getL(){const raw=$('lengthL').value.trim();if(raw==='π'||raw.toLowerCase()==='pi')return Math.PI;const n=Number(raw);return Number.isFinite(n)&&n>0?n:Math.PI;}
+ function drawSturm(){
+   const {ctx,w,h}=setupCanvas('sturmCanvas');ctx.clearRect(0,0,w,h);axes(ctx,w,h,'x','yₙ(x)');
+   const L=getL(),n=+$('modeN').value;$('modeOut').value=n;$('eigenValue').textContent=`λ${n} = ${(n*Math.PI/L)**2===Infinity?'—':fmt((n*Math.PI/L)**2)}`;
+   ctx.strokeStyle='#138a83';ctx.lineWidth=2.5;ctx.beginPath();
+   for(let i=0;i<=400;i++){const x=i/400*L,y=Math.sin(n*Math.PI*x/L),px=45+i/400*(w-62),py=(h-32)/2-y*(h-55)*.4; i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+   ctx.strokeStyle='#dce4ee';ctx.beginPath();ctx.moveTo(45,(h-32)/2);ctx.lineTo(w-17,(h-32)/2);ctx.stroke();
+ }
+ $('modeN').addEventListener('input',drawSturm);$('lengthL').addEventListener('input',drawSturm);
+ function drawSolution(){
+   const {ctx,w,h}=setupCanvas('solutionCanvas');ctx.clearRect(0,0,w,h);axes(ctx,w,h,'x','y(x)');
+   const M=+$('terms').value,base=h-32,scale=(h-55)/(Math.PI*Math.PI/8*1.15);
+   function exact(x){return x*(Math.PI-x)/2;}
+   function partial(x){let s=0;for(let k=0;k<M;k++){const n=2*k+1;s+=4/(n**3*Math.PI)*Math.sin(n*x);}return s;}
+   ctx.strokeStyle='#245a91';ctx.lineWidth=3;ctx.beginPath();
+   for(let i=0;i<=500;i++){const x=i/500*Math.PI,px=45+i/500*(w-62),py=base-exact(x)*scale;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+   ctx.strokeStyle='#d99b28';ctx.lineWidth=2.5;ctx.beginPath();
+   for(let i=0;i<=500;i++){const x=i/500*Math.PI,px=45+i/500*(w-62),py=base-partial(x)*scale;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+   ctx.fillStyle='#245a91';ctx.fillRect(65,15,12,4);ctx.fillStyle='#334155';ctx.font='12px system-ui';ctx.fillText('Exact solution',82,22);
+   ctx.fillStyle='#d99b28';ctx.fillRect(190,15,12,4);ctx.fillStyle='#334155';ctx.fillText('Fourier partial sum',207,22);
+   $('termsOut').value=M;$('solutionStatus').textContent=`The approximation uses the first ${M} odd mode${M===1?'':'s'}. The blue curve is the exact solution; the gold curve is the partial sum.`;
+ }
+ $('terms').addEventListener('input',drawSolution);$('plotSolution').addEventListener('click',drawSolution);
+ window.addEventListener('resize',()=>{drawEigen();drawSturm();drawSolution();});
+ $('termsOut').value=$('terms').value;$('ntermsOut').value=$('nterms').value;$('truncOut').value=$('truncN').value;$('modeOut').value=$('modeN').value;
+ drawEigen();drawTrunc();drawSturm();drawSolution();
+})();
+</script>
+</body>
+</html>
